@@ -35,16 +35,27 @@ See `.env.example`.
 | `RESEND_API_KEY` | Sending form enquiries by email (server only) |
 | `ENQUIRY_TO_EMAIL` | Inbox that receives enquiries |
 | `ENQUIRY_FROM_EMAIL` | Sender address. Resend's `onboarding@resend.dev` only delivers to the Resend account's own email; verify a domain in Resend to send to any inbox. |
-| `NEXT_PUBLIC_SITE_URL` | Final domain for canonical links, Open Graph and sitemap (Vercel's production URL is used if empty) |
+| `NEXT_PUBLIC_SITE_URL` | Final site URL for canonical links, Open Graph and sitemap. **Required on Cloudflare** (otherwise links point to localhost). |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics 4 (off when empty) |
 
 Without the Resend variables the form does **not** claim success: it tells the visitor email enquiries are not active and offers an email-app link instead.
 
-## Deploy on Vercel
+## Deploy on Cloudflare Workers
 
-1. Import this GitHub repository in Vercel (framework: Next.js, root directory: repository root).
-2. Add the environment variables above under **Project → Settings → Environment Variables**.
-3. Deploy. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+The site runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`).
+Config: `wrangler.jsonc`, `open-next.config.ts`. Build on Linux (Cloudflare's own build servers);
+OpenNext does not guarantee full Windows support.
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → this repo, branch `main`.
+2. Project name: `jb-plough` (must match `name` in `wrangler.jsonc`).
+3. Build command: `npx opennextjs-cloudflare build` · Deploy command: `npx opennextjs-cloudflare deploy -- --keep-vars`
+4. **Settings → Variables and Secrets**: add the variables above (`RESEND_API_KEY` as a *Secret*).
+   Variables starting with `NEXT_PUBLIC_` are baked in at build time: add them as **build variables** too and redeploy after changing them.
+5. After the first deploy, set `NEXT_PUBLIC_SITE_URL` to the `*.workers.dev` URL (or the custom domain) and redeploy.
+
+From a Linux/macOS machine you can also deploy directly: `npm run deploy` (requires `npx wrangler login`).
+
+Images are served as-is (`images.unoptimized`), so Cloudflare Images is not used.
 
 ## Analytics events
 

@@ -1,0 +1,23 @@
+{
+  // Cloudflare Workers config for the OpenNext build (https://opennext.js.org/cloudflare).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  // Must match the Worker / project name in the Cloudflare dashboard.
+  "name": "jb-plough",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Lets the Worker call itself (used by OpenNext).
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "jb-plough"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
